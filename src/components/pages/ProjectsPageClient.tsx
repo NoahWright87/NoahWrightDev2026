@@ -4,6 +4,7 @@ import { Container, Heading, Text, Card, CardFooter, Link, Image, Button, Pill, 
 import GitHubIcon from "../icons/GitHubIcon";
 import SiteShell from "@/components/SiteShell";
 import ProjectFacts from "@/components/ProjectFacts";
+import ProjectCardVariants from "@/components/ProjectCardVariants";
 import { projects, STAGE_LABELS } from "@/lib/projects";
 import { COPY } from "@/content/copy";
 
@@ -15,6 +16,11 @@ export default function ProjectsPageClient() {
           <Heading level={1}>{COPY.projects.heading.text}</Heading>
           <Text>{COPY.projects.intro.text}</Text>
         </Container>
+      </Container>
+
+      {/* PREVIEW ONLY (PR #34): card style comparison. Remove before merge. */}
+      <Container padding="lg">
+        <ProjectCardVariants project={projects.find((p) => p.id === "wfh")!} />
       </Container>
 
       <Container padding="lg">

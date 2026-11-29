@@ -1,0 +1,190 @@
+/* PREVIEW ONLY (PR #34): styles for ProjectCardVariants. Delete before merge. */
+
+.pcv {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 2px dashed var(--secondary);
+  border-radius: var(--radius);
+}
+
+.pcv__variant {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pcv-label {
+  font-weight: 600;
+}
+
+/* B: meta line */
+.pcv-meta__features {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+/* C: lifecycle track */
+.pcv-track {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 12px;
+}
+
+.pcv-track li {
+  flex: 1;
+  position: relative;
+  padding-top: 18px;
+  text-align: center;
+  font-size: var(--text-sm);
+  opacity: 0.6;
+}
+
+/* The line behind the dots. */
+.pcv-track li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.pcv-track li::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--background);
+  box-sizing: border-box;
+}
+
+.pcv-track li.is-past,
+.pcv-track li.is-current {
+  opacity: 1;
+}
+
+.pcv-track li.is-past::after {
+  background: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.pcv-track li.is-current {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.pcv-track li.is-current::after {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.pcv-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 16px;
+}
+
+.pcv-checklist li::before {
+  content: "○";
+  display: inline-block;
+  width: 1.4em;
+  opacity: 0.6;
+}
+
+.pcv-checklist li.is-done::before {
+  content: "✓";
+  color: var(--confirm);
+  opacity: 1;
+  font-weight: 700;
+}
+
+.pcv-checklist li:not(.is-done) {
+  opacity: 0.7;
+}
+
+/* D: progress bar */
+.pcv-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.pcv-progress__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pcv-progress__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  overflow: hidden;
+}
+
+.pcv-progress__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+/* E: spec sheet */
+.pcv-spec {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.pcv-spec__table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.pcv-spec__table th,
+.pcv-spec__table td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent);
+}
+
+.pcv-spec__table th {
+  font-weight: 600;
+  padding-left: 0;
+}
+
+.pcv-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.pcv-columns ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+
+@media (max-width: 600px) {
+  .pcv-spec,
+  .pcv-columns {
+    grid-template-columns: 1fr;
+  }
+}

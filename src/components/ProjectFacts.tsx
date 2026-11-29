@@ -4,7 +4,7 @@ import "./project-facts.css";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2026-08" -> "Aug 2026". Returns the input unchanged if it isn't YYYY-MM. */
-function formatMonth(value: string): string {
+export function formatMonth(value: string): string {
   const match = /^(\d{4})-(\d{2})$/.exec(value);
   if (!match) return value;
   const month = MONTHS[Number(match[2]) - 1];
