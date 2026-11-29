@@ -112,6 +112,13 @@ Use this file to keep short, durable notes that help future chat sessions resume
 - New or changed copy goes in that file, marked `"ai"` unless Noah wrote it. Don't reword `"noah"` entries.
 - The data files (`src/lib/resume.ts`, `projects.ts`, `portraits.ts`, `siteHistory.ts`) keep their own copy and aren't marked yet.
 
+## Project Cards (Nov 2026)
+
+- Noah wants cards with structure (lifecycle, technologies) and less AI narrative. New optional fields in `src/lib/projects.ts`: `stage` (prototype / beta / stable / parked, shown as the first pill), `started` ("YYYY-MM"), `tech`, `features` ({ ready, planned }). A card with `stage` shows its summary and a facts list in full, with no expand.
+- Summaries are one or two plain sentences on what it is, not how it's built; implementation detail stays out. Tags say what it's about; `tech` says what it's built with, one word each.
+- `summary` is a `CopyEntry` marked by author, like `src/content/copy.ts`. Gears' summary is Noah's own.
+- WFH is the first card in the new format; others move one at a time with Noah's input, then `status` goes.
+
 ## Update Rule
 
 Keep notes short and factual. Update this file when a decision would matter to a new chat.
