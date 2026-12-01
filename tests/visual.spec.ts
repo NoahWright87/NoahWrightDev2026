@@ -1,11 +1,13 @@
 import { test, expect } from "@playwright/test";
+import { COPY } from "../src/content/copy";
 
+// Headings come from the copy file, so rewording a page never breaks this test.
 const ROUTES = [
-  { name: "home", path: "/", heading: "I'm Noah" },
-  { name: "projects", path: "/projects", heading: "Projects" },
-  { name: "about", path: "/about", heading: "About" },
-  { name: "contact", path: "/contact", heading: "Get in Touch" },
-  { name: "history", path: "/history", heading: "History" },
+  { name: "home", path: "/", heading: COPY.home.greeting.text },
+  { name: "projects", path: "/projects", heading: COPY.projects.heading.text },
+  { name: "about", path: "/about", heading: COPY.about.heading.text },
+  { name: "contact", path: "/contact", heading: COPY.contact.heading.text },
+  { name: "history", path: "/history", heading: COPY.history.heading.text },
 ];
 
 for (const route of ROUTES) {
