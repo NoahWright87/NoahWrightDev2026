@@ -1,0 +1,33 @@
+/* The label/value list on a structured project card (see ProjectFacts.tsx). */
+
+.project-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+}
+
+/* Rows only group a dt/dd pair; the grid lives on the list. */
+.project-facts__row {
+  display: contents;
+}
+
+.project-facts dt {
+  font-weight: 600;
+}
+
+.project-facts dd {
+  margin: 0;
+}
+
+/* Phones: stack each label over its value. */
+@media (max-width: 480px) {
+  .project-facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .project-facts dd {
+    margin-bottom: 8px;
+  }
+}

@@ -12,7 +12,7 @@
  *
  * Structured content that has its own data file isn't repeated here:
  *   - `src/lib/resume.ts`      (resume entries, milestones, summary)
- *   - `src/lib/projects.ts`    (project cards)
+ *   - `src/lib/projects.ts`    (project cards; summaries are marked the same way)
  *   - `src/lib/portraits.ts`   (portrait styles and the portraits note)
  *   - `src/lib/siteHistory.ts` (site versions)
  * Those aren't marked yet.
