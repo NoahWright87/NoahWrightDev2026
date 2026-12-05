@@ -1,6 +1,6 @@
-﻿/* Design tokens come from @noahwright/design via the RootLayout theme injection.
-   This file intentionally has minimal custom declarations.
-   See src/lib/theme.ts for token overrides. */
+﻿/* Design tokens, including the orange and purple palette, are
+   @noahwright/design's defaults from its stylesheet.
+   This file intentionally has minimal custom declarations. */
 
 *,
 *::before,
