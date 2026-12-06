@@ -36,7 +36,7 @@ export const COPY = {
     },
     description: {
       author: "ai",
-      text: "I'm an engineering manager leading an Engineering Enablement team: we build the tools, guardrails, and AI-powered workflows that help engineers ship faster and safer. Before that, ten years in the U.S. Air Force. After hours, I build games and toys that are mostly an excuse to try new things.",
+      text: "I run an Engineering Enablement team. We build tools and AI workflows that help engineers ship faster and safer. Before that, I spent ten years in the U.S. Air Force. After hours, I build games and toys, mostly as an excuse to try new things.",
     },
     metaDescription: {
       author: "ai",
