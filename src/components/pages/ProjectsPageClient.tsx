@@ -3,7 +3,9 @@
 import { Container, Heading, Text, Card, CardFooter, Link, Image, Button, Pill, Carousel } from "@noahwright/design";
 import GitHubIcon from "../icons/GitHubIcon";
 import SiteShell from "@/components/SiteShell";
-import { projects } from "@/lib/projects";
+import ProjectFacts from "@/components/ProjectFacts";
+import ProjectCardVariants from "@/components/ProjectCardVariants";
+import { projects, STAGE_LABELS } from "@/lib/projects";
 import { COPY } from "@/content/copy";
 
 export default function ProjectsPageClient() {
@@ -16,6 +18,11 @@ export default function ProjectsPageClient() {
         </Container>
       </Container>
 
+      {/* PREVIEW ONLY (PR #34): card style comparison. Remove before merge. */}
+      <Container padding="lg">
+        <ProjectCardVariants project={projects.find((p) => p.id === "wfh")!} />
+      </Container>
+
       <Container padding="lg">
         <Container direction="vertical" itemSpacing="md">
           {projects.map((project, index) => (
@@ -23,8 +30,13 @@ export default function ProjectsPageClient() {
               titleAs="h2"
               key={project.id}
               title={project.name}
-              subtitle={project.tags.length > 0 ? (
+              subtitle={project.stage || project.tags.length > 0 ? (
                 <Container direction="horizontal" itemSpacing="xs" padding="none" noGutters>
+                  {project.stage ? (
+                    <Pill size="small" variant="secondary">
+                      {STAGE_LABELS[project.stage]}
+                    </Pill>
+                  ) : null}
                   {project.tags.map((tag) => (
                     <Pill key={`${project.id}-${tag}`} size="small">
                       {tag}
@@ -46,7 +58,10 @@ export default function ProjectsPageClient() {
                 />
               ) : undefined}
               mediaPosition={index % 2 === 0 ? "left" : "right"}
-              longDescription={<Text>{project.summary}</Text>}
+              // Structured cards are short enough to show in full: summary and
+              // facts stay visible, with no expand. Older prose cards keep the
+              // clamped preview that expands to the full text.
+              longDescription={project.stage ? undefined : <Text>{project.summary.text}</Text>}
               footer={
                 <CardFooter align="end">
                   <Container direction="horizontal" itemSpacing="sm" padding="none" noGutters>
@@ -68,7 +83,14 @@ export default function ProjectsPageClient() {
                   </Container>
                 </CardFooter>
               }
-            />
+            >
+              {project.stage ? (
+                <>
+                  <Text>{project.summary.text}</Text>
+                  <ProjectFacts project={project} />
+                </>
+              ) : null}
+            </Card>
           ))}
         </Container>
       </Container>
