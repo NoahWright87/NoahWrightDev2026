@@ -67,7 +67,13 @@ export default function HomePageClient() {
             <TextCarousel items={[...heroTitles]} animation="typewriter" />
           </Heading>
         }
-        description={<Text>{COPY.site.description.text}</Text>}
+        description={
+          <>
+            {COPY.site.description.text.split("\n\n").map((paragraph) => (
+              <Text key={paragraph}>{withLinks(paragraph)}</Text>
+            ))}
+          </>
+        }
         actions={
           <>
             <Link href="/projects">
@@ -114,4 +120,19 @@ export default function HomePageClient() {
       </Container>
     </SiteShell>
   );
+}
+
+/** Turns `[words](href)` in the copy into links. */
+function withLinks(text: string) {
+  return text
+    .split(/\[([^\]]+)\]\(([^)\s]+)\)/)
+    .map((part, i, parts) =>
+      i % 3 === 1 ? (
+        <Link key={i} href={parts[i + 1]}>
+          {part}
+        </Link>
+      ) : i % 3 === 2 ? null : (
+        part
+      ),
+    );
 }

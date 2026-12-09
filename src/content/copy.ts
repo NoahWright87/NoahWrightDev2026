@@ -34,9 +34,13 @@ export const COPY = {
       author: "ai",
       text: "Engineering leader building tools that help teams move faster",
     },
+    /** Home page intro. Paragraphs are split on a blank line; `[words](href)` becomes a link. */
     description: {
-      author: "ai",
-      text: "I run an Engineering Enablement team. We build tools and AI workflows that help engineers ship faster and safer. Before that, I spent ten years in the U.S. Air Force. After hours, I build games and toys, mostly as an excuse to try new things.",
+      author: "noah",
+      text: [
+        "I'm a lifelong nerd with decades of programming experience. When I'm not leading my team of software engineers at work I'm tinkering on my own projects. This site is my living portfolio, virtual business card, and personal playground. I'm constantly building, experimenting, and tweaking, so keep checking back in to see what's new.",
+        "Like what you see? [Reach out](/contact) and let me know 😉",
+      ].join("\n\n"),
     },
     metaDescription: {
       author: "ai",
