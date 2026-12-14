@@ -22,130 +22,38 @@ import * as React from "react";
 import { usePrefersReducedMotion } from "@noahwright/design";
 import { JobCard } from "./JobCard";
 import { MilestoneCard } from "./MilestoneCard";
-import { TabbedSlot, type SlotTab } from "./TabbedSlot";
+import { MilestonesSlot } from "./MilestonesSlot";
+import { TabbedSlot } from "./TabbedSlot";
 import {
-  ENTRIES_CHRONOLOGICAL,
-  ENTRIES_NEWEST_FIRST,
-  FORK_YEAR,
-  MERGE_YEAR,
   TIMELINE_END,
-  TIMELINE_START,
-  PRIMARY_TRACK,
   RESUME_MARKERS,
   MILESTONE_GROUPS,
-  entryEnd,
   type MilestoneGroup,
-  type ResumeMarker,
   jobColorVar,
   markerEntry,
-  yearToFraction,
   type ResumeEntry,
 } from "@/lib/resume";
 import {
   LAND_OFFSET,
   PACING_VH,
   settledRaw,
-  buildRailPaths,
   trackX,
-  mergeCurve,
   sectionProgress,
   stopFade,
 } from "./scrollRail";
+import { buildRailGeometry } from "./railGeometry";
+import {
+  MIN_DWELL,
+  NEARBY_YEARS,
+  STOPS,
+  entriesFor,
+  formatYear,
+  jobTabs,
+  milestoneColor,
+  milestoneTabs,
+} from "./timeline";
 import "./job-colors.css";
 import "./resume-timeline.css";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function formatYear(year: number): string {
-  /* Decimal years are stored to three places (2025.583 for August), which
-     lands a hair under the month boundary. Nudge before flooring, or a dot
-     reads as the month before its own date. */
-  const months = Math.floor(year * 12 + 0.05);
-  return `${MONTHS[((months % 12) + 12) % 12]} ${Math.floor(months / 12)}`;
-}
-
-interface Stop {
-  id: string;
-  /** The job this stop is about. Its card is on top unless a tab is picked. */
-  entry: ResumeEntry;
-}
-
-/** One stop per job, newest first. */
-const STOPS: Stop[] = ENTRIES_NEWEST_FIRST.map((entry) => ({ id: entry.id, entry }));
-
-/**
- * How close, in years, the scroll date has to be to a job or a milestone for
- * it to show. Three months either side: a job you are about to reach appears
- * as a tab a little early, and one you have just left lingers briefly, so the
- * reader can click across without scrolling. The same window brings milestone
- * cards in and out.
- */
-const NEARBY_YEARS = 0.25;
-
-/**
- * A milestone in a long job is crossed quickly — the marker covers a five-year
- * job in one screen of scrolling — so three months alone can flash a card past.
- * It also stays up while the scroll is within this fraction of a slice of the
- * point where the marker crosses it.
- */
-const MIN_DWELL = 0.1;
-
-/** Every job running within `NEARBY_YEARS` of a date. */
-function jobsAround(year: number): ResumeEntry[] {
-  return ENTRIES_NEWEST_FIRST.filter(
-    (e) => year >= e.start - NEARBY_YEARS && year <= entryEnd(e) + NEARBY_YEARS
-  );
-}
-
-/** A stop's own job first, then anything else around at this date. */
-function entriesFor(stop: Stop, year: number | null): ResumeEntry[] {
-  if (year === null) return [stop.entry];
-  return [stop.entry, ...jobsAround(year).filter((e) => e.id !== stop.entry.id)];
-}
-
-/** Color a milestone by the job it happened during. */
-function milestoneColor(marker: ResumeMarker): string {
-  const entry = markerEntry(marker);
-  return entry ? jobColorVar(entry) : "var(--primary)";
-}
-
-/** Job tabs, ordered by track and then newest first, as the rail reads. */
-function jobTabs(entries: ResumeEntry[]): SlotTab[] {
-  return [...entries]
-    .sort((a, b) => a.track - b.track || b.start - a.start)
-    .map((entry) => ({ id: entry.id, label: entry.role, color: jobColorVar(entry) }));
-}
-
-/** Milestone tabs, newest first to match the job tabs. */
-function milestoneTabs(markers: ResumeMarker[]): SlotTab[] {
-  return [...markers]
-    .sort((a, b) => b.date - a.date)
-    .map((marker) => ({
-      id: marker.id,
-      label: marker.short ?? marker.label,
-      color: milestoneColor(marker),
-    }));
-}
-
-/**
- * A milestone slot that keeps its own tab selection. The plain fallback list
- * uses it under each job; the pinned view drives its slot from scroll instead.
- */
-function MilestonesSlot({ markers }: { markers: ResumeMarker[] }) {
-  const [pick, setPick] = React.useState<string | null>(null);
-  const tabs = milestoneTabs(markers);
-  const shown = markers.find((m) => m.id === pick) ?? markers.find((m) => m.id === tabs[0].id)!;
-  return (
-    <TabbedSlot
-      tabs={tabs}
-      selectedId={shown.id}
-      onPick={setPick}
-      label="Awards, education and training"
-    >
-      <MilestoneCard marker={shown} color={milestoneColor(shown)} />
-    </TabbedSlot>
-  );
-}
 
 export default function ResumeTimeline() {
   const stops = STOPS;
@@ -265,138 +173,10 @@ export default function ResumeTimeline() {
   );
 
   /* ---- rail geometry ---- */
-  const geometry = React.useMemo(() => {
-    if (!rail || rail.height === 0) return null;
-    const { width, height } = rail;
-    const padTop = 34;
-    const padBottom = 34;
-    const usable = Math.max(1, height - padTop - padBottom);
-
-    /* Drawn to scale, so vertical distance is elapsed time and the rail
-       doubles as a date axis the marker's position can be read against. */
-    const nodes = ENTRIES_CHRONOLOGICAL.map((entry) => ({
-      entry,
-      x: trackX(width, entry.track),
-      y: padTop + yearToFraction(entry.start) * usable,
-    }));
-
-    const yearToY = (y: number) => padTop + yearToFraction(y) * usable;
-
-    /*
-     * Awards, degrees, training and certs are short branches off the lane of
-     * the job they happened during: out, a node, and back in, like a feature
-     * branch. They branch to the *outside* of the lane, away from the other
-     * one, so nothing crowds the gap between the two careers. Milestones close
-     * together are one group, drawn as one node with a count; its card lists
-     * them as tabs.
-     */
-    const laneGap = Math.abs(trackX(width, 2) - trackX(width, 1));
-    const BEND = 8;
-    const groupNodes = MILESTONE_GROUPS.map((group) => {
-      const laneX = trackX(width, group.track);
-      const outward = group.track === PRIMARY_TRACK ? -1 : 1;
-      /* As far out as the space beside the lane allows, without reaching the
-         rail's edge. */
-      const room = outward < 0 ? laneX - 7 : width - laneX - 7;
-      const x = laneX + outward * Math.max(4, Math.min(laneGap * 0.45, room));
-      const yNew = yearToY(group.end);
-      const yOld = yearToY(group.start);
-      return {
-        group,
-        laneX,
-        x,
-        y: (yNew + yOld) / 2,
-        d:
-          `M ${laneX} ${yOld + BEND} ` +
-          `C ${laneX} ${yOld + BEND * 0.4}, ${x} ${yOld + BEND * 0.6}, ${x} ${yOld} ` +
-          `L ${x} ${yNew} ` +
-          `C ${x} ${yNew - BEND * 0.6}, ${laneX} ${yNew - BEND * 0.4}, ${laneX} ${yNew - BEND}`,
-      };
-    });
-
-    /** Read a rail position back as a date. Newest is at the top. */
-    const yearAtY = (y: number) =>
-      TIMELINE_END - ((y - padTop) / usable) * (TIMELINE_END - TIMELINE_START);
-
-    const primaryNodes = nodes.filter((n) => n.entry.track === PRIMARY_TRACK);
-    const branchNodes = nodes.filter((n) => n.entry.track !== PRIMARY_TRACK);
-
-    /* Where the career splits in two: the first civilian job that starts at or
-       after the fork. Everything civilian before that belongs to an earlier
-       chapter, not to the branch. */
-    const forkNode = branchNodes.find((n) => n.entry.start >= FORK_YEAR - 0.01);
-    /* Where an earlier civilian chapter runs into service: a civilian job that
-       ends exactly as the first service entry begins. */
-    const serviceStart = primaryNodes.length ? primaryNodes[0].entry.start : null;
-    const mergeNode =
-      serviceStart === null
-        ? undefined
-        : branchNodes.find((n) => Math.abs(entryEnd(n.entry) - serviceStart) < 0.02);
-
-    const paths = buildRailPaths({
-      railWidth: width,
-      serviceStartY: primaryNodes.length ? primaryNodes[0].y : yearToY(TIMELINE_START),
-      branchToY: forkNode ? forkNode.y : yearToY(FORK_YEAR),
-      serviceEndY: yearToY(MERGE_YEAR),
-    });
-
-    const ticks: number[] = [];
-    for (let y = 2010; y <= Math.floor(TIMELINE_END); y += 2) ticks.push(y);
-
-    /*
-     * Both lanes are drawn one segment per job, spanning that job's own start
-     * and end rather than running to the next node. That matters because the
-     * career is not continuous on either lane: there are years of service with
-     * no civilian job and a short gap between leaving active duty and joining
-     * the Reserve, and a segment that ran node-to-node would silently paper
-     * over both. Per-job segments also let each civilian job carry its own
-     * color — same hue as the one beside it means a promotion at the same
-     * employer, a new hue means a new company.
-     */
-    const segmentFor = (node: (typeof nodes)[number]) => {
-      const endY = yearToY(entryEnd(node.entry));
-      if (node.entry.id === forkNode?.entry.id) {
-        /* Carries the fork curve in with it, so the branch is already the color
-           of the job it leads to. The curve lands on this node, so the run of
-           the job continues straight up from there. */
-        return `${paths.branchCurve} L ${paths.civilianX} ${endY}`;
-      }
-      if (node.entry.id === mergeNode?.entry.id) {
-        /* Rises into the service lane, so leaving this job to enlist reads as
-           one line becoming the other. */
-        const bend = Math.min(30, Math.max(12, node.y - endY));
-        return (
-          `M ${paths.civilianX} ${node.y} L ${paths.civilianX} ${endY + bend} ` +
-          mergeCurve({ railWidth: width, fromY: endY + bend, toY: endY })
-        );
-      }
-      return `M ${node.x} ${node.y} L ${node.x} ${endY}`;
-    };
-
-    const branchSegments = branchNodes.map((node) => ({
-      id: node.entry.id,
-      entry: node.entry,
-      d: segmentFor(node),
-    }));
-
-    const primarySegments = primaryNodes.map((node) => ({
-      id: node.entry.id,
-      entry: node.entry,
-      d: segmentFor(node),
-    }));
-
-    return {
-      nodes,
-      groupNodes,
-      paths,
-      branchSegments,
-      primarySegments,
-      yearToY,
-      yearAtY,
-      ticks,
-      bottomY: height - padBottom,
-    };
-  }, [rail]);
+  const geometry = React.useMemo(
+    () => (rail && rail.height !== 0 ? buildRailGeometry(rail.width, rail.height) : null),
+    [rail]
+  );
 
   /**
    * Where the marker is at each stop boundary. Each stop's slice of scrolling
