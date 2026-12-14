@@ -13,7 +13,7 @@ import {
 } from "@/lib/resume";
 import type { SlotTab } from "./TabbedSlot";
 
-export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function formatYear(year: number): string {
   /* Decimal years are stored to three places (2025.583 for August), which
@@ -23,7 +23,7 @@ export function formatYear(year: number): string {
   return `${MONTHS[((months % 12) + 12) % 12]} ${Math.floor(months / 12)}`;
 }
 
-export interface Stop {
+interface Stop {
   id: string;
   /** The job this stop is about. Its card is on top unless a tab is picked. */
   entry: ResumeEntry;
@@ -50,7 +50,7 @@ export const NEARBY_YEARS = 0.25;
 export const MIN_DWELL = 0.1;
 
 /** Every job running within `NEARBY_YEARS` of a date. */
-export function jobsAround(year: number): ResumeEntry[] {
+function jobsAround(year: number): ResumeEntry[] {
   return ENTRIES_NEWEST_FIRST.filter(
     (e) => year >= e.start - NEARBY_YEARS && year <= entryEnd(e) + NEARBY_YEARS
   );
