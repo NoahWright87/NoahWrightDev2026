@@ -54,7 +54,7 @@ export const COPY = {
   },
 
   home: {
-    greeting: { author: "ai", text: "👋 I'm Noah" },
+    greeting: { author: "noah", text: "👋 I'm Noah" },
     /** Rotating hero taglines. A rewrite is in progress: see TODOs/hero-taglines.todo.md. */
     heroTitles: [
       { author: "ai", text: "👔 Software engineering manager" },
