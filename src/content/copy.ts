@@ -77,7 +77,7 @@ export const COPY = {
     photoLinkLabel: { author: "ai", text: "See Noah's other portrait styles" },
     /** `{n}` is the number of other portraits. */
     photoHint: { author: "ai", text: "psst… {n} more of me" },
-    exploreHeading: { author: "ai", text: "Explore" },
+    exploreHeading: { author: "ai", text: "Take a look around" },
     exploreCards: {
       projects: {
         title: { author: "ai", text: "Projects" },
