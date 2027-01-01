@@ -80,7 +80,7 @@ export const COPY = {
     exploreCards: {
       projects: {
         title: { author: "ai", text: "Projects" },
-        description: { author: "ai", text: "See what I've built." },
+        description: { author: "ai", text: "Things I've built, and things I'm still tinkering on." },
       },
       about: {
         title: { author: "ai", text: "About Me" },
