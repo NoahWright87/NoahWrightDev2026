@@ -109,7 +109,6 @@ export default function HomePageClient() {
       />
 
       <Container padding="lg">
-        <Heading level={2}>{COPY.home.exploreHeading.text}</Heading>
         <CardGrid minCardWidth="220px">
           {EXPLORE_CARDS.map((card) => (
             <Card key={card.href} href={card.href} title={card.title.text} interactive>
